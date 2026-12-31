@@ -182,7 +182,12 @@ where n.nspname = 'public' order by proname;
 | `team_run_rates` / `park_factors` | inputs to `game-predict` |
 
 `SECURITY DEFINER` helpers have `EXECUTE` revoked from `anon` and
-`authenticated` — run them as the service role.
+`authenticated` — run them as the service role. Revoke from `public` too:
+Postgres grants `EXECUTE` on every new function to `PUBLIC`, which `anon` and
+`authenticated` inherit, so `revoke ... from anon, authenticated` alone leaves
+the function callable through `/rest/v1/rpc` (fixed for ten functions in
+`20261231000001`). Write new ones as
+`revoke execute on function f(...) from public, anon, authenticated;`.
 
 Five functions were dropped in `20260823000001` after being verified
 unreferenced: `get_pitcher_stats`, `get_pitcher_ab_stats`,
